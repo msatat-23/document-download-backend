@@ -1,0 +1,57 @@
+{
+  "name": "document-download",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "start:dev": "prisma generate && node --watch --require ts-node/register src/main.ts",
+    "db:format": "prisma format",
+    "db:validate": "prisma validate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "test": "node --test --test-concurrency=1 test/*.test.cjs",
+    "test:e2e": "npm run build && npm test",
+    "copy:prisma-assets": "node -e \"const fs=require('fs'); const path=require('path'); const src='src/generated/prisma'; const dest='dist/generated/prisma'; function copy(s,d){fs.mkdirSync(d,{recursive:true}); for(const item of fs.readdirSync(s,{withFileTypes:true})){const a=path.join(s,item.name); const b=path.join(d,item.name); if(item.isDirectory()) copy(a,b); else if(!item.name.endsWith('.ts')) fs.copyFileSync(a,b);}} copy(src,dest);\""
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/jwt": "^11.0.2",
+    "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/swagger": "^11.4.7",
+    "@nestjs/throttler": "^6.7.1",
+    "@prisma/adapter-neon": "^7.10.1",
+    "@prisma/adapter-pg": "^7.0.0",
+    "@prisma/client": "^7.0.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "content-disposition": "^3.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.0.0",
+    "express-basic-auth": "^1.2.1",
+    "file-type": "^22.2.0",
+    "helmet": "^8.3.0",
+    "pg": "^8.0.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.0"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.0.0",
+    "@types/supertest": "^7.2.1",
+    "prisma": "^7.0.0",
+    "supertest": "^7.3.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.156.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

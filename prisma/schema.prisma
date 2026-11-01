@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  runtime  = "cloudflare"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum SharePermission {
+  READ
+  WRITE
+}
+
+enum AuditAction {
+  DOCUMENTS_LISTED
+  SHARES_LISTED
+  OUTGOING_SHARES_LISTED
+  USER_REGISTERED
+  USER_LOGGED_IN
+  USER_LOGGED_OUT
+  DOCUMENT_UPLOADED
+  DOCUMENT_UPDATED
+  DOCUMENT_DELETED
+  DOCUMENT_READ
+  DOCUMENT_DOWNLOADED
+  SHARE_CREATED
+  SHARE_RENEWED
+  SHARE_UPDATED
+  SHARE_REVOKED
+  PUBLIC_LINK_CREATED
+  PUBLIC_LINK_UPDATED
+  PUBLIC_LINK_REVOKED
+  PUBLIC_LINK_ACCESSED
+  PUBLIC_LINK_DOWNLOADED
+  ACCESS_DENIED
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  username     String     @unique @db.VarChar(32)
+  shares       DocumentShare[]
+  email        String     @unique @db.VarChar(254)
+  tokenVersion Int        @default(0) @map("token_version")
+  passwordHash String     @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  documents    Document[]
+  auditLogs    AuditLog[]
+
+  @@map("users")
+}
+
+model Document {
+  id            String         @id @default(uuid()) @db.Uuid
+  ownerId       String         @map("owner_id") @db.Uuid
+  originalName  String         @map("original_name") @db.VarChar(255)
+  storageKey    String         @unique @map("storage_key") @db.VarChar(255)
+  mimeType      String         @map("mime_type") @db.VarChar(127)
+  sizeBytes     Int            @map("size_bytes")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime?      @map("deleted_at") @db.Timestamptz(3)
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  auditLogs     AuditLog[]
+  documentShares DocumentShare[]
+  publicLinks   PublicShareLink[]
+
+  @@index([ownerId, deletedAt])
+  @@map("documents")
+}
+
+model DocumentShare {
+  maxDownloads  Int?            @map("max_downloads")
+  downloadCount Int             @default(0) @map("download_count")
+  id            String          @id @default(uuid()) @db.Uuid
+  documentId    String          @map("document_id") @db.Uuid
+  userId        String?         @map("user_id") @db.Uuid
+  recipient     User?           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  permission    SharePermission
+  expiresAt     DateTime?       @map("expires_at") @db.Timestamptz(3)
+  revokedAt     DateTime?       @map("revoked_at") @db.Timestamptz(3)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  document      Document        @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  // Null recipient rows are revoked legacy platform grants, retained for history.
+  @@unique([documentId, userId])
+  @@index([userId])
+  @@map("document_shares")
+}
+
+model AuditLog {
+  id         String      @id @default(uuid()) @db.Uuid
+  actorId    String?     @map("actor_id") @db.Uuid
+  documentId String?     @map("document_id") @db.Uuid
+  action     AuditAction
+  metadata   Json?       @db.JsonB
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor      User?       @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  document   Document?   @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@index([documentId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+model PublicShareLink {
+  id            String    @id @default(uuid()) @db.Uuid
+  documentId    String    @map("document_id") @db.Uuid
+  tokenCiphertext String? @map("token_ciphertext")
+  tokenHash     String    @unique @map("token_hash") @db.Char(64)
+  passwordHash  String?   @map("password_hash") @db.VarChar(255)
+  expiresAt     DateTime? @map("expires_at") @db.Timestamptz(3)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(3)
+  maxDownloads  Int?      @map("max_downloads")
+  downloadCount Int       @default(0) @map("download_count")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  document      Document  @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@index([documentId, createdAt])
+  @@map("public_share_links")
+}
