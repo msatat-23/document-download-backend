@@ -20,7 +20,6 @@ function configureTest(production = false) {
     ? "https://app.example.test"
     : "http://localhost:5173";
   process.env.COOKIE_SAME_SITE = production ? "none" : "lax";
-  process.env.TRUST_PROXY = "";
   process.env.JWT_SECRET = randomUUID() + randomUUID();
   process.env.SWAGGER_USERNAME = "test-docs";
   process.env.SWAGGER_PASSWORD = "test-docs-password-only";

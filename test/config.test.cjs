@@ -15,11 +15,10 @@ test('cookie and production configuration rejects unsafe settings', () => {
   assert.throws(() => loadConfig({ ...base, FRONTEND_ORIGINS: '*' }), /absolute/);
   assert.throws(() => loadConfig({ ...base, JWT_SECRET: 'short' }), /32 bytes/);
   assert.throws(() => loadConfig({ ...base, SWAGGER_PASSWORD: '' }), /8 characters/);
-  assert.throws(() => loadConfig({ ...base, TRUST_PROXY: 'true' }), /trusted proxy/);
   const defaults = loadConfig({ ...base, NODE_ENV: 'production', APP_ORIGIN: 'https://api.example.test' });
   assert.equal(defaults.sameSite, 'lax');
   assert.equal(defaults.secure, true);
-  const production = loadConfig({ ...base, NODE_ENV: 'production', APP_ORIGIN: 'https://api.example.test', COOKIE_SAME_SITE: 'none', TRUST_PROXY: 'loopback' });
+  const production = loadConfig({ ...base, NODE_ENV: 'production', APP_ORIGIN: 'https://api.example.test', COOKIE_SAME_SITE: 'none' });
   assert.equal(production.secure, true);
   assert.equal(production.sameSite, 'none');
   assert.equal(production.cookieName, '__Host-access_token');

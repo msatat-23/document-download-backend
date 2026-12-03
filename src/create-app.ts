@@ -16,7 +16,6 @@ export async function createApp() {
     bufferLogs: true,
   });
   app.enableShutdownHooks();
-  app.set("trust proxy", config.trustProxy);
   app.use(
     helmet({
       contentSecurityPolicy: {

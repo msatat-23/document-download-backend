@@ -67,14 +67,7 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
   if (swaggerPassword.length < 8 || swaggerPassword.startsWith("REPLACE_"))
     throw new Error("SWAGGER_PASSWORD must contain at least 8 characters");
   if (!env.DATABASE_URL) throw new Error("DATABASE_URL is required");
-  const proxy = (env.TRUST_PROXY ?? "")
-    .split(",")
-    .map((x) => x.trim())
-    .filter(Boolean);
-  if (proxy.some((x) => /^(true|false|\d+|\*)$/.test(x)))
-    throw new Error(
-      "TRUST_PROXY must list trusted proxy IPs/subnets, not a boolean or hop count",
-    );
+
   return {
     storagePath: resolve(env.STORAGE_PATH ?? "storage/documents"),
     production,
@@ -89,8 +82,7 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
     swaggerUsername,
     swaggerPassword,
     cookieName: secure ? "__Host-access_token" : "access_token",
-    tokenTtlSeconds: 30 * 24 * 60 * 60,
-    trustProxy: proxy.length ? proxy : (false as const),
+    tokenTtlSeconds: 30 * 24 * 60 * 60
   };
 }
 
